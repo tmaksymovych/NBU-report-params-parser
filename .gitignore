@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+NBU_Params*/
+build/
+dist/
+*.spec
