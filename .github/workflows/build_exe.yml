@@ -2,9 +2,14 @@ name: Build Windows EXE
 
 on:
   push:
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: write # Needed to create releases
 
 jobs:
   build:
@@ -26,10 +31,18 @@ jobs:
 
       - name: Build EXE with PyInstaller
         run: |
-          pyinstaller --noconfirm --onedir --windowed --name "NBU_Parser" nbu_gui.py
+          pyinstaller --noconfirm --onefile --windowed --name "NBU_Parser" nbu_gui.py
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: NBU_Parser_Windows
-          path: dist/NBU_Parser
+          path: dist/NBU_Parser.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/NBU_Parser.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
